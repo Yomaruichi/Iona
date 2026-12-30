@@ -1,2 +1,5 @@
 .env
 node_modules/
+
+# Private AI notes
+ai-notes/

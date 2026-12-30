@@ -29,6 +29,12 @@ client.commands = new Collection();
 
 function loadCommands() {
     const commandsPath = path.join(__dirname, 'commands');
+    if (!fs.existsSync(commandsPath)) {
+        // INFO when no standalone commands exist; Git does not keep an empty commands directory.
+        log.info('commands_loaded', { count: 0 });
+        return;
+    }
+
     const commandFiles = fs.readdirSync(commandsPath, { recursive: true }).filter(f => f.endsWith('.js'));
     for (const file of commandFiles) {
         // TRACE before loading an individual export; file identifies the command or helper under inspection.
