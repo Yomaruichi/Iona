@@ -50,12 +50,10 @@ jobs:
         run: docker build --file Dockerfile.highlights --tag iona-highlights:ci .
       - name: Verify highlight worker stays disabled without configuration
         run: docker run --rm iona-highlights:ci
-      - name: Check production dependencies and command loading
+      - name: Check production dependencies and module loading
         run: >-
           docker run --rm iona:ci node -e
           "for (const name of ['discord.js', 'dotenv', 'express', 'mongodb', 'mongoose', 'node-cron']) require(name);
           const { Collection } = require('discord.js');
           const client = { commands: new Collection() };
-          require('./src/core/moduleLoader').loadModules(client);
-          const command = require('./src/commands/dice');
-          if (command.data.toJSON().name !== 'dice') throw new Error('Dice command failed to load');"
+          require('./src/core/moduleLoader').loadModules(client);"

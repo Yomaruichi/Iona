@@ -1,13 +1,12 @@
 # Iona
 
-Iona is a modular Discord bot and a foundation for future backend and cloud integrations, using MongoDB for persistent state. Hosting is being migrated from Docker Compose on ark, a self-hosted server, to a Heroku Basic worker dyno after intermittent networking issues. Docker remains available for self-hosted deployment.
+Iona is a modular Discord bot and a foundation for future backend and cloud integrations, using MongoDB for persistent state. It is hosted on a Heroku Basic worker dyno, after moving from Docker Compose on ark, a self-hosted server, because of intermittent networking issues. Docker remains available for self-hosted deployment.
 
 ## Current functionality
 
-- `/dice pieces sides` rolls dice and replies with their total.
 - Replies `hi` when a user sends `hello`.
 - Optional YouTube notifications for regular uploads and completed stream replays from multiple channels, with Mint Fantome as the default source.
-- Automatically loads slash commands and registers them globally with Discord when their definitions change. A hash stored in MongoDB avoids unnecessary registration.
+- Automatically loads slash commands, when any are defined, and registers them globally with Discord when their definitions change. A hash stored in MongoDB avoids unnecessary registration.
 
 The code also contains shared infrastructure for module loading, Express webhook routes, cron jobs, text/embed notifications, and MongoDB module state. The YouTube module uses scheduled polling; module scope labels are informational and private/public access controls have not been implemented.
 
@@ -17,7 +16,6 @@ Node.js (the Docker image uses Node 22), CommonJS, discord.js v14, Express, Mong
 
 ```text
 src/index.js              Bot startup, command loading, and Discord events
-src/commands/            Slash commands and dice helpers
 src/core/                Database, modules, webhooks, scheduling, notifications
 src/modules/             Platform integrations
 src/tools/               Manual notification simulation
@@ -181,15 +179,15 @@ npm run check
 npm test
 ```
 
-GitHub Actions runs on pushes, pull requests, and manual dispatch. It installs dependencies from the lockfile, checks JavaScript syntax, and runs regression tests on Node.js 22 and 24. Tests cover dice commands, notifications, command registration, and YouTube monitoring: first-run baselining, deduplication, finished streams, delivery retries, request failures, ordering, and overlapping checks. Discord, database, and YouTube interactions in these tests use mocks and require no credentials.
+GitHub Actions runs on pushes, pull requests, and manual dispatch. It installs dependencies from the lockfile, checks JavaScript syntax, and runs regression tests on Node.js 22 and 24. Tests cover notifications, command registration, and YouTube monitoring: first-run baselining, deduplication, finished streams, delivery retries, request failures, ordering, and overlapping checks. Discord, database, and YouTube interactions in these tests use mocks and require no credentials.
 
-After the tests pass, CI validates Compose configuration, builds the production Docker image, and runs a container smoke check for installed dependencies and command/module loading. It does not connect to live services, deploy the bot, or publish an image. These checks catch build and covered behavior regressions; live service connectivity and complete bot startup still need deployment verification. Add regression tests alongside future features.
+After the tests pass, CI validates Compose configuration, builds the production Docker image, and runs a container smoke check for installed dependencies and module loading. It does not connect to live services, deploy the bot, or publish an image. These checks catch build and covered behavior regressions; live service connectivity and complete bot startup still need deployment verification. Add regression tests alongside future features.
 
 ## Future plans
 
 The optional [Mint replay highlights workflow](docs/highlights.md) runs inside Iona's existing Heroku worker when `HIGHLIGHTS_ENABLED=true`. Every 15 minutes it processes one due replay, scans timestamp comments and asks OpenRouter to select up to three moments. A separate five-minute job posts timestamp links and suggested cut boundaries in Discord for manual downloading. Set `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` alongside the existing MongoDB and YouTube settings. No separate Railway service, additional dyno, benchmark flag, video download tools or Google Drive credentials are required. See the guide for migration and verification steps.
 
-- Additional integrations such as GitHub notifications, Docker/Obsidian statistics, Moodle events, and X notifications.
+- Additional integrations such as GitHub notifications, Docker/Obsidian statistics, and X notifications.
 - Private and public feature access controls so personal integrations can coexist with features available to other servers.
 - A shared Cloudflare Worker webhook receiver, decoupled from the bot, that can serve multiple bots.
 - Further development as a backend/cloud engineering showcase project.
